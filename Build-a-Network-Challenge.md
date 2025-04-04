@@ -78,6 +78,13 @@ network 172.16.10.0 0.0.0.255 area 0
 
 ***
 ## Configuring BGP
+Now we can move on to the 2nd part of this lab. The goal is to use BGP to extend network connectivity to a Partner Network and a Customer Network. So let's break down what BGP is. 
+
+
+### BGP (Border Gateway Protocol)
+
+BGP is the core routing protocol used across the global internet, it exchanges reachability information between different networks, known as Autonomous Systems (AS). BGP makes routing decisions based on paths, policies, and rules configured by network administrators. It doesn't just find a path, but helps select the best path based on policy, not necessarily the shortest or fastest. Finally a good thing to know is there are two main types: eBGP (External BGP, between different ASes) and iBGP (Internal BGP, within the same AS).   
+
 
 1. **Vermont ISP:**
 
@@ -96,6 +103,15 @@ neighbor 192.168.2.2 remote-as 3033
 neighbor 192.168.1.2 remote-as 2054
 network 192.168.1.0 mask 255.255.255.252
 ```
+Here we are initializing the BGP Process & defining Local AS. ``bgp router-id <IP_address>`` <br>
+
+Then we establish neighbor peering. So to define the remote BGP peers we simply do neighbor ``<ip> remote-as <remote_ASN> ``
+<br>
+
+Finally we do Network Advertisement. This specifies which IP prefixes originating from or transiting through our AS should be advertised via BGP. ```network <prefix> mask <mask>```
+<br>
+> Further security could be taken here using MD5 password authentication between peers. This would ensure peering only occurs between authorized routers. Requires identical passwords configured on both sides. The command for that is ```neighbor <ip> password <secret>```
+
 
 2. **BTV Router:**
 
@@ -110,6 +126,8 @@ neighbor 192.168.2.1 remote-as 1010
 redistribute ospf 1
 network 192.168.2.0 mask 255.255.255.252
 ```
+Take all the routes that OSPF process 1 knows about, and start telling your BGP neighbors about them as if they were BGP routes.
+<br>
 
 3. **Pacific ISP:**
 
